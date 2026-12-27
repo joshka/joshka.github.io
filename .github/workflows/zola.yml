@@ -8,7 +8,23 @@ on:
   workflow_run:
     workflows: ["Refresh project stats"]
     types: [completed]
+  pull_request:
 jobs:
+  check:
+    name: Check site builds
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        uses: shalzz/zola-deploy-action@v0.23.6
+        env:
+          BUILD_ONLY: true
   build:
     name: Deploy site
     runs-on: ubuntu-latest
